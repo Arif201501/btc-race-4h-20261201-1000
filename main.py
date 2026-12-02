@@ -9,18 +9,20 @@ above the 20-trade race bar.
     bot is warm after 12 bars instead of 48 (a fifth of the 4-hour race
     window is not spent waiting for indicators).
   * ENTRY: buy 59% of equity in $100 chunks as soon as the fast EMA is
-    above the slow one. No dip filter: waiting for a dip missed the early
-    drift in backtests and the 1-bar fill latency turns dip signals stale.
+    above the slow one. No effective dip filter (the dip thresholds are set
+    to +10000 bps, so they always pass): waiting for a real dip missed the
+    early drift in backtests and the 1-bar fill latency turns dip signals
+    stale.
   * PYRAMID: while holding, if the position is up >= 60 bps on cost and the
     trend is still up, add 20% of equity (at most once per 10 bars), but
     always keep at least $200 cash in reserve -- without the reserve the
     core's adds starve the churn slices of cash and the trade count
     collapses in smooth rallies.
-  * EXIT: only a hard stop-loss of -200 bps vs average cost. No take-profit
-    and no trailing stop: in backtests both cut winning rides short and
-    cost more than they saved (a trend-flip exit was far worse, whipsawing
-    the bot into 635 trades and -$48 on the dev window). The position is
-    flattened by the harness at the last close.
+  * EXIT: only a hard stop-loss of -200 bps vs average cost in practice.
+    The take-profit and trailing-stop branches exist in the code but are
+    disabled by unreachable thresholds (TP +10000 bps, trail 10000 bps), so
+    they never fire; the position is flattened by the harness at the last
+    close.
   CHURN slices ($200 each, independent of the core, to reach the trade bar):
   * FADE: buy $200 when the close is below the 30-bar mean by >= 1.5 x the
     30-bar standard deviation (oversold). Sell on +20 bps, -50 bps, hold
@@ -79,7 +81,8 @@ ADD_COOLDOWN = 10                   # bars between adds
 TP_BPS = 10000
 SL_BPS = 200
 TRAIL_MIN_BPS = 10000
-TRAIL_ATR_MULT = 3                  # trail = max(100 bps, 1.5 x ATR bps)
+TRAIL_ATR_MULT = 3                  # trail = max(10000 bps, 1.5 x ATR bps)
+                                    # (disabled in practice: unreachable)
 EXIT_COOLDOWN = 3                   # bars after a full exit before re-entry
 TREND_EXIT = False                  # exit the core when EMA(fast) < EMA(slow)
 
